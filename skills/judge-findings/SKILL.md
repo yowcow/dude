@@ -15,7 +15,6 @@ description: Use when another skill needs review findings judged accept, reject,
 
 - **The items** — each finding as the reviewer stated it, with its severity and location.
 - **Each candidate** — a line the reviewer raised but declined to judge, marked as a candidate.
-- **A doc proposal** — its before range, its before and after claims tables, and its exact after text, in place of a fix.
 - **What to judge against** — the scope (a committed range, uncommitted changes, or paths, with the read-root when the caller has one), or the artifact under review.
 - **The requirements.**
 - **The earlier rounds' record** — findings accepted and fixed, and findings or candidates rejected with the reason.
@@ -50,15 +49,6 @@ description: Use when another skill needs review findings judged accept, reject,
 - Let severity route nothing here, since which severities reach judging is the caller's decision.
 - Take a candidate returned as `accept` or `needs-user` as a finding at the severity the worker assigns, carrying that verdict.
 - Leave a candidate returned as `reject` declined.
-- Judge a doc proposal against the file and the proposed text, never against its own table.
-- Enumerate the facts of the replaced before range from the file yourself, and the facts of the proposed text from that text.
-- Compare both directions against both tables, since the categories the tables cover are not the measure.
-- Fail a fact the after text adds.
-- Fail one it removes, unless the after table names the `path:line`, in the same file and outside the replaced range, where that same fact still stands.
-- Confirm that commands, flags, numbers, versions, paths, URLs, link targets, code blocks, and the headings a link points at are byte-identical.
-- Accept never a missing, empty, or thin table, or a dropped warning, condition, instruction, or opt-out.
-- On `accept`, return the proposer's after text unchanged.
-- Take different wording as a `reject`, or as a fresh after table verified again.
 - Return each item as given, with its verdict — an `accept` with its fix and reason.
 - Re-judge none of them in the caller.
 - For a claim resting on a measurement not handed with it, return also a `not measured` line naming what would have to be measured.
