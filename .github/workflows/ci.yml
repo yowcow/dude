@@ -85,7 +85,7 @@ jobs:
           # with an argument; gcc 15, which ubuntu-latest moves to, defaults
           # to gnu23, so the dialect is pinned.
           triplet="$(uname -m)-unknown-linux-gnu"
-          CFLAGS="-O2 -std=gnu89" ./configure \
+          CFLAGS="-O2 -std=gnu89" CFLAGS_FOR_BUILD="-O2 -std=gnu89" ./configure \
             --build="$triplet" --host="$triplet" \
             --without-bash-malloc --disable-nls
           make -j"$(nproc)"
