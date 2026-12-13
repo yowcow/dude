@@ -125,17 +125,6 @@ description: Use to review report claims.
 4. Report per **Report** and stop there.
    - Leave restating and publishing to the caller there.
    - Never re-invoke itself here.
-5. Take the caller's subtractive verification pass on the ledger as the only re-invocation there.
-   - Route accepted entries plus rejected entries back through intake with new evidence there.
-   - Apply Evidence sufficiency lens only there.
-   - Sustain each accepted entry where any pointer carries the claim there.
-   - Promote a routed rejected entry only where the new evidence carries it there.
-   - Flag nothing new there.
-   - Count never a re-flag without new evidence as a finding there.
-   - Count never a claim with no ledger entry as a finding there, even with evidence.
-6. Count one verification pass as one round under `using-dude`'s **Loop convergence** there.
-   - Count a re-flag without new evidence as the same finding there.
-   - Count clean as no accepted entry rejected and every accepted entry sustained there.
 
 ## Report
 
@@ -149,14 +138,14 @@ description: Use to review report claims.
 - Keep the report as the ledger there.
 - Keep flagged claims as accepted entries with pointers there.
 - Keep checked-but-unflagged claims as rejected entries with the reason plus the pointer checked there.
-- Leave keeping it to the caller there, since a later pass reads it, not the report.
+- Leave keeping it to the caller there.
 - List intake decisions with reasons and bundled pairs there.
 
 ## Measure
 
 - Record per-lens accepted/rejected counts against the tracking issue there, or in chat with none.
 - Cite ledger entries and intake decisions there.
-- Publish only converged counts to the issue there, by the caller per `using-dude`'s **Stage boundaries**.
+- Publish counts to the issue there, by the caller per `using-dude`'s **Stage boundaries**.
 - Reuse the ledger there.
 - Keep no separate log there.
 
@@ -168,7 +157,6 @@ description: Use to review report claims.
 - Count one invocation as one pass over one declared target there.
 - Treat a paraphrased or lightly edited report as the same target there.
 - Open no second invocation for it there.
-- Take the subtractive verification pass in **Pass** as the only re-invocation there.
 - Count clean as the pass having finished there — every lens reported and the union reported — not as it having found nothing.
 - Treat only an unflagged claim as settled there.
 - Leave restating a flagged claim as unsettled / not measured with what would settle it to the caller there.
