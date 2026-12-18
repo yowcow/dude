@@ -10,6 +10,8 @@
 #   'comment: bot conversation comment is dropped';
 # - dropping the not-a-digit check after a URL in a viewer comment body fails
 #   'viewer link: longer id does not count';
+# - dropping `-x` from the `handled` match fails
+#   'handled: longer id does not count';
 # - applying handled lines to threads fails
 #   'thread: handled line does not hide a thread';
 # - comparing `handled` lines with the unmarked review URL only fails
@@ -169,6 +171,9 @@ state_row 'comment: account type other than Bot or User is human' "$(facts OPEN 
 
 S="$(state_file 0 "$C31")"
 state_row 'handled: comment is not returned' "$(facts OPEN "$NONE" "$NONE" "$C31 alice User" "$NONE")" "$S" 'WAIT 60 <state>\n'
+
+S="$(state_file 0 "$C456")"
+state_row 'handled: longer id does not count' "$(facts OPEN "$NONE" "$NONE" "$C45 alice User" "$NONE")" "$S" "ITEMS <state>\n$C45 human\n"
 
 S="$(state_file 0 "$T11")"
 state_row 'thread: handled line does not hide a thread' "$(facts OPEN "$T11 alice User" "$NONE" "$NONE" "$NONE")" "$S" "ITEMS <state>\n$T11 human\n"
