@@ -76,9 +76,10 @@ plus `--state <state-file>`, passing the path back unchanged.
   limit.
 - That state file is also written by the caller, which only appends the
   lines the script's header defines for items it finished answering and
-  changes no other line. If the script marked an item handled when it
-  returned it, an item whose reply failed to post would never be returned
-  again.
+  changes no other line. A caller restarting a watch may create it holding
+  only `dude-watch interval=0` and the `handled` lines it kept. If the script
+  marked an item handled when it returned it, an item whose reply failed to
+  post would never be returned again.
 - Each call reads the facts again into a new facts file, as one call sequence
   per **The file** in `facts.md`.
 

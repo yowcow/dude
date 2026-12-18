@@ -15,7 +15,10 @@
 #
 # State file: `dude-watch interval=<n>` (0 after ITEMS), then `handled <url>`
 # lines the caller appends and this script never rewrites. The caller passes
-# the path printed after ITEMS back as --state, as it does after WAIT.
+# the path printed after ITEMS back as --state, as it does after WAIT. A caller
+# restarting a watch may create the file with only `dude-watch interval=0` plus
+# its kept `handled` lines and pass it on the first call: otherwise a no-claim
+# body, which nothing links to, is returned again on every restart.
 #
 # Facts: contracts/facts.md.
 # Conventions: contracts/script-conventions.md.
