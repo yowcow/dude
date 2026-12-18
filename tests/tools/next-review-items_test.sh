@@ -169,6 +169,14 @@ B="$(body "see $C456
 ")"
 state_row 'viewer link: longer id does not count' "$(facts OPEN "$NONE" "$NONE" "$C45 alice User" "$B")" "$S" "ITEMS <state>\n$C45 human\n"
 
+S="$(state_file 0)"
+B1="$(body "unrelated
+")"
+B2="$(body "see $R21
+")"
+state_row 'viewer link: review body linked from a later body file is not returned' \
+  "$(facts OPEN "$NONE" "$R21 alice User" "$NONE" "$(printf '%s\n%s' "$B1" "$B2")")" "$S" 'WAIT 60 <state>\n'
+
 # first call without --state: the script creates the file
 row_start
 TMPDIR="$(git_repo_scratch tmp-items)"

@@ -73,14 +73,14 @@ plus `--state <state-file>`, passing the path back unchanged.
   `WAIT`.
 - A wait that continues until stopped (`tools/next-review-items.sh`) answers
   `WAIT` from its own state file, not `tools/facts.sh wait`, and has no round
-  limit: it ends on its own `STOP` or when the caller stops calling.
+  limit.
 - That state file is also written by the caller, which only appends the
   lines the script's header defines for items it finished answering and
   changes no other line. If the script marked an item handled when it
   returned it, an item whose reply failed to post would never be returned
   again.
 - Each call reads the facts again into a new facts file, as one call sequence
-  per **Facts** in `facts.md`.
+  per **The file** in `facts.md`.
 
 ## FETCH_HEAD
 

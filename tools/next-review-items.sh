@@ -14,7 +14,8 @@
 # a link to #issuecomment-456.
 #
 # State file: `dude-watch interval=<n>` (0 after ITEMS), then `handled <url>`
-# lines the caller appends and this script never rewrites.
+# lines the caller appends and this script never rewrites. The caller passes
+# the path printed after ITEMS back as --state, as it does after WAIT.
 #
 # Facts: contracts/facts.md.
 # Conventions: contracts/script-conventions.md.
