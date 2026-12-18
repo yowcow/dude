@@ -164,3 +164,39 @@ the real review and the reply. `viewer.review.commit.total` is the number of
 reviews that pass this filter, counted after every page is read — not a count the
 source reports, since no source filters by body. A failed or partial read is
 written as an empty total.
+
+### `pr.unresolved-thread` (list)
+
+One element per unresolved review thread on the PR, written
+`<url> <login> <type>`: `<url>` is the first comment's URL (`#discussion_r…`);
+`<login>` and `<type>` are the author of the last comment not in a `PENDING`
+review. `<type>` is GitHub's account type as read, never inferred from a
+`[bot]` login suffix; a deleted author is `ghost User`.
+`pr.unresolved-thread.total` is the number of elements that pass the
+unresolved filter, counted after every page is read — not a count the source
+reports, which includes resolved threads. A failed or partial read is written
+as an empty total.
+
+### `pr.review` (list)
+
+One element per submitted (not `PENDING`) review with a non-empty body,
+whoever wrote it, written `<url> <login> <type>` (`#pullrequestreview-…`;
+`<type>` as above). `pr.review.total` is counted like
+`pr.unresolved-thread.total`: the source's count includes bodyless reviews.
+
+### `pr.comment` (list)
+
+One element per conversation comment on the PR, whoever wrote it, written
+`<url> <login> <type>` (`#issuecomment-…`; `<type>` as above). Review
+comments are not included.
+
+The three lists above put url, login and type on one line because separate
+lists drift out of step, attaching an author to the wrong item: a bot's
+comment is then answered as a human's.
+
+### `pr.viewer-comment.body-file` (list)
+
+One element per conversation comment `viewer.login` wrote, each the path of a
+file holding that comment's body exactly as read.
+`pr.viewer-comment.body-file.total` is counted like
+`pr.unresolved-thread.total`.

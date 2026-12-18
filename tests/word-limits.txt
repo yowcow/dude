@@ -2,13 +2,14 @@
 # Lower a cap when you rewrite a file; never raise one without saying why in the PR.
 2187 AUTHORING.md
 556 skills/address-findings/SKILL.md
-618 skills/address-review/SKILL.md
+666 skills/address-review/SKILL.md
 1596 skills/audit-code/SKILL.md
 2307 skills/implement-work/SKILL.md
 567 contracts/base-branch.md
-1060 contracts/facts.md
-569 contracts/script-conventions.md
-409 contracts/stop-registry.md
+1283 contracts/facts.md
+173 contracts/review-body-marker.md
+672 contracts/script-conventions.md
+432 contracts/stop-registry.md
 834 skills/investigate-anomaly/SKILL.md
 712 skills/investigate-performance/SKILL.md
 816 skills/judge-findings/SKILL.md

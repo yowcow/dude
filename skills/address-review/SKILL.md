@@ -15,6 +15,8 @@ description: Use to answer reviews, review threads, or comments on your own PR, 
 - Take one or more URLs on one PR from the caller.
 - Ask which PR to answer when the URLs name more than one.
 - Read each URL by its fragment:
+  - A review URL carrying the body-only marker (`contracts/review-body-marker.md`): that review's body alone, where it makes a claim, and none of its inline comments, instead of the `#pullrequestreview-<id>` reading below.
+    - The marker is not part of the URL; pass the unmarked URL onward, the source link included.
   - `#pullrequestreview-<id>`: that review's inline comments, and its body where the body makes a claim.
   - `#discussion_r<id>`: that one thread.
   - `#issuecomment-<id>`: that one comment.
