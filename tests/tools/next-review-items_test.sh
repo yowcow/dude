@@ -92,7 +92,7 @@ body() {
   printf '%s\n' "$f"
 }
 
-# state_file <interval> [<handled-url>...]  prints a state file's path
+# state_file <interval> [<handled-item>...]  prints a state file's path
 state_file() {
   local f h interval="$1"
   shift

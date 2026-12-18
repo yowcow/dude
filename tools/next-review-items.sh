@@ -183,10 +183,9 @@ in_bodies() {
   return 1
 }
 
-# answered <item> <url>: a `handled` line names the item as printed or, for a
-# review body, the plain review URL; a viewer comment links the plain URL.
+# answered <item> <url>: a viewer comment links only the plain URL.
 answered() {
-  grep -Fxq -- "$1" <<<"$HANDLED" || grep -Fxq -- "$2" <<<"$HANDLED" || in_bodies "$2"
+  grep -Fxq -e "$1" -e "$2" <<<"$HANDLED" || in_bodies "$2"
 }
 
 add_item() {
