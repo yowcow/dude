@@ -169,9 +169,9 @@ written as an empty total.
 
 One element per unresolved review thread on the PR, written
 `<url> <login> <type>`: `<url>` is the first comment's URL (`#discussion_r…`);
-`<login>` and `<type>` are the last comment's author. `<type>` is GitHub's
-account type as read, never inferred from a `[bot]` login suffix; a deleted
-author is `ghost User`.
+`<login>` and `<type>` are the author of the last comment not in a `PENDING`
+review. `<type>` is GitHub's account type as read, never inferred from a
+`[bot]` login suffix; a deleted author is `ghost User`.
 `pr.unresolved-thread.total` is the number of elements that pass the
 unresolved filter, counted after every page is read — not a count the source
 reports, which includes resolved threads. A failed or partial read is written

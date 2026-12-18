@@ -7,11 +7,9 @@
 #
 # Silent failures this guards. A thread is never matched against `handled`
 # lines: a reply makes the last author the viewer and drops it, and a
-# reviewer's later reply must bring it back. Url, login and type are one list
-# element, so a bot's comment cannot take a human's author from a list that
-# drifted out of step. A url in the viewer's own comment body counts as an
-# answer only when no digit follows, so #issuecomment-45 is not answered by
-# a link to #issuecomment-456.
+# reviewer's later reply must bring it back. A url in the viewer's own comment
+# body counts as an answer only when no digit follows, so #issuecomment-45 is
+# not answered by a link to #issuecomment-456.
 #
 # State file: `dude-watch interval=<n>` (0 after ITEMS), then `handled <item>`
 # lines the caller appends and this script never rewrites. `<item>` is the item
