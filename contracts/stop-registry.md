@@ -35,23 +35,27 @@ such script.
 | `fact-malformed` | `tools/facts.sh` |
 | `fact-mismatch` | `tools/facts.sh` |
 | `fact-missing` | `tools/facts.sh` |
-| `facts-answer-malformed` | `tools/ensure-draft-pr.sh`, `tools/resolve-range.sh`, `tools/check-pr-author.sh`, `tools/post-review.sh`, `review-pr/resolve-since.sh`, `tools/read-prereq-pr.sh` |
-| `facts-read-failed` | `tools/ensure-draft-pr.sh`, `tools/resolve-range.sh`, `tools/check-pr-author.sh`, `tools/post-review.sh`, `review-pr/resolve-since.sh`, `tools/read-prereq-pr.sh` |
+| `facts-answer-malformed` | `tools/ensure-draft-pr.sh`, `tools/resolve-range.sh`, `tools/check-pr-author.sh`, `tools/post-review.sh`, `review-pr/resolve-since.sh`, `tools/read-prereq-pr.sh`, `tools/next-review-items.sh` |
+| `facts-read-failed` | `tools/ensure-draft-pr.sh`, `tools/resolve-range.sh`, `tools/check-pr-author.sh`, `tools/post-review.sh`, `review-pr/resolve-since.sh`, `tools/read-prereq-pr.sh`, `tools/next-review-items.sh` |
 | `fetch-failed` | `tools/resolve-pr-base.sh`, `tools/resolve-range.sh` |
 | `ls-remote-failed` | `tools/ensure-draft-pr.sh` |
 | `merge-base-failed` | `tools/resolve-range.sh` |
 | `merge-failed` | `implement-work/absorb-base.sh` |
 | `no-merge-in-progress` | `implement-work/commit-merge.sh` |
 | `not-implemented` | `tools/read-prereq-pr.sh` |
+| `pr-closed` | `tools/next-review-items.sh` |
+| `pr-merged` | `tools/next-review-items.sh` |
 | `pr-not-created` | `tools/ensure-draft-pr.sh` |
 | `prereq-answer-malformed` | `implement-work/resolve-base.sh`, `tools/resolve-pr-base.sh`, `tools/resolve-range.sh` |
 | `prereq-line-malformed` | `tools/read-prereq-pr.sh` |
 | `prereq-read-failed` | `implement-work/resolve-base.sh`, `tools/resolve-pr-base.sh`, `tools/resolve-range.sh` |
 | `push-failed` | `tools/ensure-draft-pr.sh` |
-| `repo-lookup-failed` | `tools/resolve-range.sh`, `tools/ensure-draft-pr.sh`, `tools/check-pr-author.sh`, `tools/post-review.sh`, `review-pr/resolve-since.sh`, `tools/read-prereq-pr.sh` |
+| `repo-lookup-failed` | `tools/resolve-range.sh`, `tools/ensure-draft-pr.sh`, `tools/check-pr-author.sh`, `tools/post-review.sh`, `review-pr/resolve-since.sh`, `tools/read-prereq-pr.sh`, `tools/next-review-items.sh` |
+| `review-item-malformed` | `tools/next-review-items.sh` |
 | `review-pending-left` | `tools/post-review.sh` |
 | `review-state-mismatch` | `tools/post-review.sh` |
 | `wait-state-invalid` | `tools/facts.sh` |
+| `watch-state-invalid` | `tools/next-review-items.sh` |
 | `wrong-branch` | `implement-work/absorb-base.sh` |
 | `wrong-checkout` | `review-pr/check-pr-repo.sh` |
 

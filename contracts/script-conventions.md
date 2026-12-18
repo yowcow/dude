@@ -62,16 +62,25 @@ file format are in `facts.md`.
 ## Waiting: `WAIT`
 
 A script that waits on GitHub never sleeps or polls. It answers
-`WAIT <seconds> <state-file>` on stdout, exit 0, from
-`tools/facts.sh wait`. The caller waits that long, reads the facts again,
-and calls the script again with the same arguments plus
-`--state <state-file>`, passing the path back unchanged.
+`WAIT <seconds> <state-file>` on stdout, exit 0. The caller waits that long,
+reads the facts again, and calls the script again with the same arguments
+plus `--state <state-file>`, passing the path back unchanged.
 
-- The state file is written by the script and read by nothing else; the
-  first call has none.
+- A wait with a round limit answers from `tools/facts.sh wait`. Its state file
+  is written by the script and read by nothing else; the first call has none.
 - Whether the limit is reached or the result is stable is the script's
   decision alone. On the last round it answers its own final word in place of
   `WAIT`.
+- A wait that continues until stopped (`tools/next-review-items.sh`) answers
+  `WAIT` from its own state file, not `tools/facts.sh wait`, and has no round
+  limit: it ends on its own `STOP` or when the caller stops calling.
+- That state file is also written by the caller, which only appends the
+  lines the script's header defines for items it finished answering and
+  changes no other line. If the script marked an item handled when it
+  returned it, an item whose reply failed to post would never be returned
+  again.
+- Each call reads the facts again into a new facts file, as one call sequence
+  per **Facts** in `facts.md`.
 
 ## FETCH_HEAD
 
