@@ -6,7 +6,7 @@
 1596 skills/audit-code/SKILL.md
 2307 skills/implement-work/SKILL.md
 567 contracts/base-branch.md
-1271 contracts/facts.md
+1276 contracts/facts.md
 672 contracts/script-conventions.md
 432 contracts/stop-registry.md
 834 skills/investigate-anomaly/SKILL.md

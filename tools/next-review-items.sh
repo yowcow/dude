@@ -150,7 +150,6 @@ check_items() {
     [ -n "$line" ] || continue
     read -r -a fields <<<"$line"
     [ "${#fields[@]}" -eq 3 ] || stop review-item-malformed
-    case "${fields[2]}" in Bot | User) ;; *) stop review-item-malformed ;; esac
     case "${fields[0]}" in
       https://*"$2"*) ;;
       *) stop review-item-malformed ;;

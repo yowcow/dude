@@ -149,6 +149,9 @@ state_row 'human comment kept, viewer review and comment dropped' \
 S="$(state_file 0 "$R21")"
 state_row 'handled: no-claim review body is not returned' "$(facts OPEN "$NONE" "$R21 alice User" "$NONE" "$NONE")" "$S" 'WAIT 60 <state>\n'
 
+S="$(state_file 0)"
+state_row 'comment: account type other than Bot or User is human' "$(facts OPEN "$NONE" "$NONE" "$C31 acme Organization" "$NONE")" "$S" "ITEMS <state>\n$C31 human\n"
+
 S="$(state_file 0 "$C31")"
 state_row 'handled: comment is not returned' "$(facts OPEN "$NONE" "$NONE" "$C31 alice User" "$NONE")" "$S" 'WAIT 60 <state>\n'
 
@@ -259,7 +262,6 @@ malformed_row() {
   state_row "$1" "$2" "$(state_file 0)" 'STOP review-item-malformed\n'
 }
 malformed_row 'malformed: two fields' "$(facts OPEN "$NONE" "$NONE" "$C31 alice" "$NONE")"
-malformed_row 'malformed: unknown account type' "$(facts OPEN "$NONE" "$NONE" "$C31 acme Organization" "$NONE")"
 malformed_row 'malformed: api url without fragment' "$(facts OPEN "$NONE" "https://api.github.com/repos/acme/widgets/pulls/12/reviews/21 alice User" "$NONE" "$NONE")"
 malformed_row 'malformed: thread list holding a comment url' "$(facts OPEN "$C31 alice User" "$NONE" "$NONE" "$NONE")"
 malformed_row 'malformed: unreadable body file' "$(facts OPEN "$NONE" "$NONE" "$NONE" "${HARNESS_TMP}/no-such-body")"
