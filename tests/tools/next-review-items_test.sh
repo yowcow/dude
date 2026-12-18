@@ -157,8 +157,10 @@ state_row 'human comment kept, viewer review and comment dropped' \
 
 S="$(state_file 0 "$R21")"
 state_row 'handled: no-claim review body is not returned' "$(facts OPEN "$NONE" "$R21 alice User" "$NONE" "$NONE")" "$S" 'WAIT 60 <state>\n'
+
 S="$(state_file 0 "$M21")"
 state_row 'handled: marked no-claim review body is not returned' "$(facts OPEN "$NONE" "$R21 alice User" "$NONE" "$NONE")" "$S" 'WAIT 60 <state>\n'
+
 S="$(state_file 0)"
 state_row 'review: marked body returned, viewer-last thread is not' "$(facts OPEN "$T11 me User" "$R21 alice User" "$NONE" "$NONE")" "$S" "ITEMS <state>\n$M21 human\n"
 
