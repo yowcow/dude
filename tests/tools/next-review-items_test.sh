@@ -170,6 +170,11 @@ B="$(body "see $C456
 state_row 'viewer link: longer id does not count' "$(facts OPEN "$NONE" "$NONE" "$C45 alice User" "$B")" "$S" "ITEMS <state>\n$C45 human\n"
 
 S="$(state_file 0)"
+B="$(body "see $C456 and $C45
+")"
+state_row 'viewer link: exact link after a longer id counts' "$(facts OPEN "$NONE" "$NONE" "$C45 alice User" "$B")" "$S" 'WAIT 60 <state>\n'
+
+S="$(state_file 0)"
 B1="$(body "unrelated
 ")"
 B2="$(body "see $R21
