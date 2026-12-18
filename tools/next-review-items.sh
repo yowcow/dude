@@ -13,19 +13,22 @@
 # answer only when no digit follows, so #issuecomment-45 is not answered by
 # a link to #issuecomment-456.
 #
-# State file: `dude-watch interval=<n>` (0 after ITEMS), then `handled <url>`
-# lines the caller appends and this script never rewrites. The caller passes
-# the path printed after ITEMS back as --state, as it does after WAIT. A caller
-# restarting a watch may create the file with only `dude-watch interval=0` plus
-# its kept `handled` lines and pass it on the first call: otherwise a no-claim
-# body, which nothing links to, is returned again on every restart.
+# State file: `dude-watch interval=<n>` (0 after ITEMS), then `handled <item>`
+# lines the caller appends and this script never rewrites. `<item>` is the item
+# exactly as printed after ITEMS; a review's unmarked URL also counts for its
+# body. The caller passes the path printed after ITEMS back as --state, as it
+# does after WAIT. A caller restarting a watch may create the file with only
+# `dude-watch interval=0` plus its kept `handled` lines and pass it on the first
+# call: otherwise a no-claim body, which nothing links to, is returned again on
+# every restart.
 #
 # Facts: contracts/facts.md.
+# Review-body marker: contracts/review-body-marker.md.
 # Conventions: contracts/script-conventions.md.
 # STOP slugs: contracts/stop-registry.md.
 #
 # Usage: next-review-items.sh <pr-number> [--state <file>] [--facts <file>]
-# Output: ITEMS <state-file> + "<url> bot|human"... | WAIT <seconds> <state-file>
+# Output: ITEMS <state-file> + "<item> bot|human"... | WAIT <seconds> <state-file>
 #         | NEED <token>... | STOP <slug>
 set -euo pipefail
 
@@ -180,8 +183,10 @@ in_bodies() {
   return 1
 }
 
+# answered <item> <url>: a `handled` line names the item as printed or, for a
+# review body, the plain review URL; a viewer comment links the plain URL.
 answered() {
-  grep -Fxq -- "$1" <<<"$HANDLED" || in_bodies "$1"
+  grep -Fxq -- "$1" <<<"$HANDLED" || grep -Fxq -- "$2" <<<"$HANDLED" || in_bodies "$2"
 }
 
 add_item() {
@@ -199,14 +204,15 @@ done <<<"$THREADS"
 while read -r url login type; do
   [ -n "$url" ] || continue
   [ "$login" != "$ME" ] || continue
-  if answered "$url"; then continue; fi
-  add_item "$url" "$type"
+  item="body-only:${url}"
+  if answered "$item" "$url"; then continue; fi
+  add_item "$item" "$type"
 done <<<"$REVIEWS"
 while read -r url login type; do
   [ -n "$url" ] || continue
   [ "$login" != "$ME" ] || continue
   [ "$type" != Bot ] || continue
-  if answered "$url"; then continue; fi
+  if answered "$url" "$url"; then continue; fi
   add_item "$url" "$type"
 done <<<"$COMMENTS"
 

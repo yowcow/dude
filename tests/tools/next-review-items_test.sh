@@ -11,7 +11,15 @@
 # - dropping the not-a-digit check after a URL in a viewer comment body fails
 #   'viewer link: longer id does not count';
 # - applying handled lines to threads fails
-#   'thread: handled line does not hide a thread'.
+#   'thread: handled line does not hide a thread';
+# - comparing `handled` lines with the unmarked review URL only fails
+#   'handled: marked no-claim review body is not returned';
+# - comparing `handled` lines with the marked item only fails
+#   'handled: no-claim review body is not returned';
+# - checking viewer-comment links with the marked item fails
+#   'viewer link: review body linked from a later body file is not returned';
+# - printing the review's plain URL fails
+#   'review: marked body returned, viewer-last thread is not'.
 set -euo pipefail
 
 # shellcheck source-path=SCRIPTDIR
@@ -39,6 +47,7 @@ U=https://github.com/acme/widgets/pull/12
 T11="$U#discussion_r11"
 T12="$U#discussion_r12"
 R21="$U#pullrequestreview-21"
+M21="body-only:$R21"
 C31="$U#issuecomment-31"
 C45="$U#issuecomment-45"
 C456="$U#issuecomment-456"
@@ -140,7 +149,7 @@ S="$(state_file 0)"
 state_row 'comment: bot conversation comment is dropped' "$(facts OPEN "$NONE" "$NONE" "$C31 ci-bot Bot" "$NONE")" "$S" 'WAIT 60 <state>\n'
 
 S="$(state_file 0)"
-state_row 'bot review body and bot thread are kept' "$(facts OPEN "$T12 copilot Bot" "$R21 Copilot Bot" "$NONE" "$NONE")" "$S" "ITEMS <state>\n$T12 bot\n$R21 bot\n"
+state_row 'bot review body and bot thread are kept' "$(facts OPEN "$T12 copilot Bot" "$R21 Copilot Bot" "$NONE" "$NONE")" "$S" "ITEMS <state>\n$T12 bot\n$M21 bot\n"
 
 S="$(state_file 0)"
 state_row 'human comment kept, viewer review and comment dropped' \
@@ -148,6 +157,10 @@ state_row 'human comment kept, viewer review and comment dropped' \
 
 S="$(state_file 0 "$R21")"
 state_row 'handled: no-claim review body is not returned' "$(facts OPEN "$NONE" "$R21 alice User" "$NONE" "$NONE")" "$S" 'WAIT 60 <state>\n'
+S="$(state_file 0 "$M21")"
+state_row 'handled: marked no-claim review body is not returned' "$(facts OPEN "$NONE" "$R21 alice User" "$NONE" "$NONE")" "$S" 'WAIT 60 <state>\n'
+S="$(state_file 0)"
+state_row 'review: marked body returned, viewer-last thread is not' "$(facts OPEN "$T11 me User" "$R21 alice User" "$NONE" "$NONE")" "$S" "ITEMS <state>\n$M21 human\n"
 
 S="$(state_file 0)"
 state_row 'comment: account type other than Bot or User is human' "$(facts OPEN "$NONE" "$NONE" "$C31 acme Organization" "$NONE")" "$S" "ITEMS <state>\n$C31 human\n"
