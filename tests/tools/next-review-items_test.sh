@@ -72,6 +72,9 @@ facts_sed() {
   sed "$2" "$1" | facts_file
 }
 
+# The facts of an open PR with nothing to answer.
+IDLE_FACTS="$(facts OPEN "$NONE" "$NONE" "$NONE" "$NONE")"
+
 # body <text>  prints the path of a file holding the text as given
 body() {
   local f
@@ -82,13 +85,12 @@ body() {
 
 # state_file <interval> [<handled-url>...]  prints a state file's path
 state_file() {
-  local f interval="$1"
+  local f h interval="$1"
   shift
   f="$(mktemp "${HARNESS_TMP}/state.XXXXXX")"
   printf 'dude-watch interval=%s\n' "$interval" >"$f"
-  while [ "$#" -gt 0 ]; do
-    printf 'handled %s\n' "$1" >>"$f"
-    shift
+  for h in "$@"; do
+    printf 'handled %s\n' "$h" >>"$f"
   done
   printf '%s\n' "$f"
 }
@@ -180,7 +182,7 @@ tally check_content 'first call ITEMS: interval 0' 'dude-watch interval=0\n' "$N
 row_start
 TMPDIR="$(git_repo_scratch tmp-wait)"
 export TMPDIR
-run_in "$WORK" 12 --facts "$(facts OPEN "$NONE" "$NONE" "$NONE" "$NONE")"
+run_in "$WORK" 12 --facts "$IDLE_FACTS"
 NEWF="$(find "$TMPDIR" -type f | head -1)"
 assert_row 'first call with nothing: WAIT 60' 0 "WAIT 60 ${NEWF}\n" 0
 tally check_eq 'first call WAIT: one state file' 1 "$(find "$TMPDIR" -type f | wc -l | tr -d ' ')"
@@ -193,7 +195,7 @@ row_start
 S="$(state_file 0)"
 seq_out=''
 for _ in 1 2 3 4 5 6; do
-  run_in "$WORK" 12 --state "$S" --facts "$(facts OPEN "$NONE" "$NONE" "$NONE" "$NONE")"
+  run_in "$WORK" 12 --state "$S" --facts "$IDLE_FACTS"
   seq_out="${seq_out}$(cat "$SUT_STDOUT")|"
 done
 assert_row 'idle: last round holds the cap' 0 "WAIT 900 ${S}\n" 0
@@ -205,13 +207,13 @@ row_start
 S="$(state_file 480)"
 run_in "$WORK" 12 --state "$S" --facts "$(facts OPEN "$NONE" "$NONE" "$C31 alice User" "$NONE")"
 first_out="$(cat "$SUT_STDOUT")"
-run_in "$WORK" 12 --state "$S" --facts "$(facts OPEN "$NONE" "$NONE" "$NONE" "$NONE")"
+run_in "$WORK" 12 --state "$S" --facts "$IDLE_FACTS"
 assert_row 'items reset the interval' 0 "WAIT 60 ${S}\n" 0
 tally check_eq 'items reset the interval: first answer' "$(printf 'ITEMS %s\n%s human' "$S" "$C31")" "$first_out"
 
 # the caller's handled lines survive the script's rewrite
 S="$(state_file 60 "$C31")"
-state_row 'state: handled lines survive a WAIT' "$(facts OPEN "$NONE" "$NONE" "$NONE" "$NONE")" "$S" 'WAIT 120 <state>\n'
+state_row 'state: handled lines survive a WAIT' "$IDLE_FACTS" "$S" 'WAIT 120 <state>\n'
 tally check_content 'state: handled lines survive a WAIT: content' "dude-watch interval=120\nhandled $C31\n" "$S"
 
 S="$(state_file 240 "$C31")"
@@ -220,42 +222,28 @@ tally check_content 'state: handled lines survive ITEMS: content' "dude-watch in
 
 # the PR is over
 S="$(state_file 120)"
-row_start
-run_in "$WORK" 12 --state "$S" --facts "$(facts MERGED "$NONE" "$NONE" "$C31 alice User" "$NONE")"
-assert_row 'merged: STOP and the state is removed' 0 'STOP pr-merged\n' 0
+state_row 'merged: STOP and the state is removed' "$(facts MERGED "$NONE" "$NONE" "$C31 alice User" "$NONE")" "$S" 'STOP pr-merged\n'
 tally check_missing 'merged: state removed' "$S"
 
 S="$(state_file 120)"
-row_start
-run_in "$WORK" 12 --state "$S" --facts "$(facts CLOSED "$NONE" "$NONE" "$C31 alice User" "$NONE")"
-assert_row 'closed: STOP and the state is removed' 0 'STOP pr-closed\n' 0
+state_row 'closed: STOP and the state is removed' "$(facts CLOSED "$NONE" "$NONE" "$C31 alice User" "$NONE")" "$S" 'STOP pr-closed\n'
 tally check_missing 'closed: state removed' "$S"
 
 # a state that is not ours
-row_start
-run_in "$WORK" 12 --state "${HARNESS_TMP}/no-such-state" --facts "$(facts OPEN "$NONE" "$NONE" "$NONE" "$NONE")"
-assert_row 'state: missing file' 0 'STOP watch-state-invalid\n' 0
+state_row 'state: missing file' "$IDLE_FACTS" "${HARNESS_TMP}/no-such-state" 'STOP watch-state-invalid\n'
 
 S="$(mktemp "${HARNESS_TMP}/state.XXXXXX")"
 printf 'dude-wait round=1\n' >"$S"
-row_start
-run_in "$WORK" 12 --state "$S" --facts "$(facts OPEN "$NONE" "$NONE" "$NONE" "$NONE")"
-assert_row 'state: foreign header' 0 'STOP watch-state-invalid\n' 0
+state_row 'state: foreign header' "$IDLE_FACTS" "$S" 'STOP watch-state-invalid\n'
 
 S="$(state_file 0)"
 printf 'done %s\n' "$C31" >>"$S"
-row_start
-run_in "$WORK" 12 --state "$S" --facts "$(facts OPEN "$NONE" "$NONE" "$NONE" "$NONE")"
-assert_row 'state: bad trailing line' 0 'STOP watch-state-invalid\n' 0
+state_row 'state: bad trailing line' "$IDLE_FACTS" "$S" 'STOP watch-state-invalid\n'
 tally check_content 'state: bad trailing line keeps the file' "dude-watch interval=0\ndone $C31\n" "$S"
 
 # elements the contract does not allow
 malformed_row() {
-  local name="$1" f="$2" s
-  s="$(state_file 0)"
-  row_start
-  run_in "$WORK" 12 --state "$s" --facts "$f"
-  assert_row "$name" 0 'STOP review-item-malformed\n' 0
+  state_row "$1" "$2" "$(state_file 0)" 'STOP review-item-malformed\n'
 }
 malformed_row 'malformed: two fields' "$(facts OPEN "$NONE" "$NONE" "$C31 alice" "$NONE")"
 malformed_row 'malformed: unknown account type' "$(facts OPEN "$NONE" "$NONE" "$C31 acme Organization" "$NONE")"
@@ -265,7 +253,7 @@ malformed_row 'malformed: unreadable body file' "$(facts OPEN "$NONE" "$NONE" "$
 
 # the facts self-check
 row_start
-run_in "$WORK" 12 --facts "$(facts_sed "$(facts OPEN "$NONE" "$NONE" "$NONE" "$NONE")" 's/^pr.number=12$/pr.number=13/')"
+run_in "$WORK" 12 --facts "$(facts_sed "$IDLE_FACTS" 's/^pr.number=12$/pr.number=13/')"
 assert_row 'pr number mismatch' 0 'STOP fact-mismatch\n' 0
 
 row_start
@@ -279,7 +267,7 @@ assert_row 'state enum' 0 'STOP fact-enum\n' 0
 NOORIGIN="$(git_repo_scratch noorigin)"
 git_repo_init "$NOORIGIN" main
 row_start
-run_in "$NOORIGIN" 12 --facts "$(facts OPEN "$NONE" "$NONE" "$NONE" "$NONE")"
+run_in "$NOORIGIN" 12 --facts "$IDLE_FACTS"
 assert_row 'no origin: repo lookup fails' 0 'STOP repo-lookup-failed\n' 0
 
 # usage

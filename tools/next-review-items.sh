@@ -167,59 +167,47 @@ while IFS= read -r path; do
   BODIES="${BODIES}$(cat -- "$path")"$'\n'
 done <<<"$BODY_FILES"
 
-# in_handled <url>: the caller recorded this url as answered.
-in_handled() {
-  grep -Fxq -- "$1" <<<"$HANDLED"
-}
-
-# in_bodies <url>: some viewer comment links the url, with no digit after it.
 in_bodies() {
   local rest="$BODIES" after
   while [[ "$rest" == *"$1"* ]]; do
     after="${rest#*"$1"}"
-    if ! [[ "${after:0:1}" =~ [0-9] ]]; then return 0; fi
+    if [[ "${after:0:1}" != [0-9] ]]; then return 0; fi
     rest="$after"
   done
   return 1
 }
 
 answered() {
-  in_handled "$1" || in_bodies "$1"
+  grep -Fxq -- "$1" <<<"$HANDLED" || in_bodies "$1"
+}
+
+add_item() {
+  local kind=human
+  if [ "$2" = Bot ]; then kind=bot; fi
+  ITEMS="${ITEMS}$1 ${kind}"$'\n'
 }
 
 ITEMS=''
-COUNT=0
-url=''
-login=''
-type=''
-kind=''
 while read -r url login type; do
   [ -n "$url" ] || continue
   [ "$login" != "$ME" ] || continue
-  kind=human
-  if [ "$type" = Bot ]; then kind=bot; fi
-  ITEMS="${ITEMS}${url} ${kind}"$'\n'
-  COUNT=$((COUNT + 1))
+  add_item "$url" "$type"
 done <<<"$THREADS"
 while read -r url login type; do
   [ -n "$url" ] || continue
   [ "$login" != "$ME" ] || continue
   if answered "$url"; then continue; fi
-  kind=human
-  if [ "$type" = Bot ]; then kind=bot; fi
-  ITEMS="${ITEMS}${url} ${kind}"$'\n'
-  COUNT=$((COUNT + 1))
+  add_item "$url" "$type"
 done <<<"$REVIEWS"
 while read -r url login type; do
   [ -n "$url" ] || continue
   [ "$login" != "$ME" ] || continue
   [ "$type" != Bot ] || continue
   if answered "$url"; then continue; fi
-  ITEMS="${ITEMS}${url} human"$'\n'
-  COUNT=$((COUNT + 1))
+  add_item "$url" "$type"
 done <<<"$COMMENTS"
 
-if [ "$COUNT" -gt 0 ]; then
+if [ -n "$ITEMS" ]; then
   NEXT=0
 elif [ "$INTERVAL" -eq 0 ]; then
   NEXT=60
@@ -240,7 +228,7 @@ else
   TMP_OWNED=''
 fi
 
-if [ "$COUNT" -gt 0 ]; then
+if [ -n "$ITEMS" ]; then
   echo "ITEMS ${STATE}"
   printf '%s' "$ITEMS"
 else
